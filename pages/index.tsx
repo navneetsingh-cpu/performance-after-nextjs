@@ -1,19 +1,42 @@
 import Head from "next/head";
+import { Heebo } from "next/font/google";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
-import styles from "@/styles/Home.module.css";
+import { Suspense } from "react";
+import dynamic from "next/dynamic";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const heebo = Heebo({
+  weight: ["300", "400", "600", "700"], // Specify the weights you need
+  display: "swap", // Recommended for font loading
 });
 
 export default function Home() {
+  const [showCountryBar, setShowCountryBar] = useState(false);
+  const [country, setCountry] = useState("");
+  const [vat, setVat] = useState(0);
+  const [products, setProducts] = useState([]);
+
+  const LazyComp = dynamic(() =>
+    import("../components/lazy").then((mod) => mod.LazyComponent)
+  );
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch("https://fakestoreapi.com/products");
+        if (!response.ok) {
+          throw new Error("Failed to fetch data");
+        }
+        const data = await response.json();
+        setProducts(data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchData();
+  }, []);
+
   return (
     <>
       <Head>
@@ -22,65 +45,262 @@ export default function Home() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <div
-        className={`${styles.page} ${geistSans.variable} ${geistMono.variable}`}
-      >
-        <main className={styles.main}>
-          <Image
-            className={styles.logo}
-            src="/next.svg"
-            alt="Next.js logo"
-            width={100}
-            height={20}
-            priority
-          />
-          <div className={styles.intro}>
-            <h1>To get started, edit the index.tsx file.</h1>
-            <p>
-              Looking for a starting point or more instructions? Head over to{" "}
-              <a
-                href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Templates
-              </a>{" "}
-              or the{" "}
-              <a
-                href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Learning
-              </a>{" "}
-              center.
-            </p>
-          </div>
-          <div className={styles.ctas}>
-            <a
-              className={styles.primary}
-              href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Image
-                className={styles.logo}
-                src="/vercel.svg"
-                alt="Vercel logomark"
-                width={16}
-                height={16}
+      <div className={`${heebo.className} `}>
+        <main>
+          <header>
+            <div className="container">
+              <section className="logo">
+                <a>
+                  <strong>VR</strong>
+                  <span className="blue-dot"></span>
+                  <span className="blue-dot"></span>
+                  <span>Headsets</span>
+                </a>
+              </section>
+              <nav>
+                <ul>
+                  <li>
+                    <a href="#about">About us</a>
+                  </li>
+                  <li>
+                    <a href="#best-sellers-section">Best Sellers</a>
+                  </li>
+                  <li>
+                    <a href="#newsletter-section">Newsletter</a>
+                  </li>
+                  <li className="menu-icon">
+                    <Image
+                      width={36}
+                      height={26}
+                      alt="menu"
+                      src="/images/menu_icon.webp"
+                    />
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          </header>
+
+          <section className="hero" id="about">
+            <picture>
+              <source
+                width="576"
+                height="576"
+                media="(max-width: 576px)"
+                srcSet="/images/Hero_Mobile.webp"
               />
-              Deploy Now
-            </a>
-            <a
-              className={styles.secondary}
-              href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Documentation
-            </a>
-          </div>
+              <source
+                width="960"
+                height="770"
+                media="(max-width: 960px)"
+                srcSet="/images/Hero_Tablet.webp"
+              />
+              <Image
+                priority={true}
+                src="/images/Hero_Desktop.webp"
+                alt="Descriptive alt text"
+                width={1920}
+                height={893}
+              />
+            </picture>
+
+            <div className="hero-content">
+              <div className="container">
+                <h1>Discover our line of VR Headsets</h1>
+                <p>
+                  Sed ut perspiciatis unde omnis iste natus error sit voluptatem
+                  accusantium doloremque laudantium.
+                </p>
+                <button>View Headsets</button>
+              </div>
+            </div>
+          </section>
+
+          <section className="country-bar">
+            <div>
+              {showCountryBar ? (
+                <p>
+                  Orders to <b>${country}</b> are subject to <b>${vat}%</b> VAT{" "}
+                </p>
+              ) : (
+                <p>Loading</p>
+              )}
+            </div>
+          </section>
+
+          <section className="best-sellers" id="best-sellers-section">
+            <h1>Best Sellers</h1>
+            <hr />
+            <div className="product-slider">
+              <div className="container">
+                <div className="product new">
+                  <div className="product-picture">
+                    <Image
+                      src="/images/vr1.webp"
+                      alt="product: Penom Case"
+                      width={154.062}
+                      height={154.062}
+                    />
+                  </div>
+                  <div className="product-info">
+                    <h5 className="categories">Headsets, Apple</h5>
+                    <h4 className="title">Apple Headset</h4>
+                    <h3 className="price">
+                      <span>US$ 450.00</span>
+                    </h3>
+                    <button>Add to bag</button>
+                  </div>
+                </div>
+
+                <div className="product new">
+                  <div className="product-picture">
+                    <Image
+                      src="/images/vr2.webp"
+                      alt="product: Noise Cancelling Headphone"
+                      width={154.062}
+                      height={154.062}
+                    />
+                  </div>
+                  <div className="product-info">
+                    <h5 className="categories">Headsets, PS</h5>
+                    <h4 className="title">Playstation Headset</h4>
+                    <h3 className="price">
+                      <span>US$ 399.99</span>
+                    </h3>
+                    <button>Add to bag</button>
+                  </div>
+                </div>
+
+                <div className="product">
+                  <div className="product-picture">
+                    <Image
+                      src="/images/vr3.webp"
+                      alt="product: Canon Digital SLR EOS Rebel T6"
+                      width={154.062}
+                      height={154.062}
+                    />
+                  </div>
+                  <div className="product-info">
+                    <h5 className="categories">Headsets, Oculus</h5>
+                    <h4 className="title">Oculus Headset</h4>
+                    <h3 className="price">
+                      <span className="discounted-price">US$ 349.99</span>
+                      <span className="original-price">US$ 419.99</span>
+                    </h3>
+                    <button>Add to bag</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="best-sellers">
+            <h1>All Products</h1>
+            <hr />
+            <div className="product-slider" id="all-products">
+              <Suspense fallback={<div>Loading products...</div>}>
+                <LazyComp productsProp={products} />
+              </Suspense>
+            </div>
+          </section>
+
+          <section className="newsletter" id="newsletter-section">
+            <h3>Newsletter Signup</h3>
+            <p>Subscribe now and do noy miss a single deal!</p>
+            <form>
+              <input type="email" name="email" placeholder="Your email..." />
+              <button type="submit">Subscribe</button>
+            </form>
+          </section>
+
+          <footer>
+            <div className="bottom-nav">
+              <div className="container">
+                <ul>
+                  <li className="list-title">Categories</li>
+                  <li>
+                    <a href="#">Watches</a>
+                  </li>
+                  <li>
+                    <a href="#">Cameras</a>
+                  </li>
+                  <li>
+                    <a href="#">Phones</a>
+                  </li>
+                  <li>
+                    <a href="#">Tablets</a>
+                  </li>
+                  <li>
+                    <a href="#">Computers</a>
+                  </li>
+                </ul>
+
+                <ul>
+                  <li className="list-title">About Us</li>
+                  <li>
+                    <a href="#">Our Story</a>
+                  </li>
+                  <li>
+                    <a href="#">Press</a>
+                  </li>
+                  <li>
+                    <a href="#">Blog</a>
+                  </li>
+                  <li>
+                    <a href="#">Awards</a>
+                  </li>
+                  <li>
+                    <a href="#">Stores</a>
+                  </li>
+                </ul>
+
+                <ul>
+                  <li className="list-title">Social Media</li>
+                  <li>
+                    <a href="#">Facebook</a>
+                  </li>
+                  <li>
+                    <a href="#">Linkedin</a>
+                  </li>
+                  <li>
+                    <a href="#">Instagram</a>
+                  </li>
+                  <li>
+                    <a href="#">Twitter</a>
+                  </li>
+                  <li>
+                    <a href="#">Youtube</a>
+                  </li>
+                </ul>
+
+                <ul>
+                  <li className="list-title">Customer Service</li>
+                  <li>
+                    <a href="#">Live Chat</a>
+                  </li>
+                  <li>
+                    <a href="#">Contact Us</a>
+                  </li>
+                  <li>
+                    <a href="#">Terms & Conditions</a>
+                  </li>
+                  <li>
+                    <a href="#">Delivery & Returns</a>
+                  </li>
+                  <li>
+                    <a href="#">Finance</a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div className="copyright-text">
+              2025 &copy; All Rights Reserved
+            </div>
+          </footer>
+
+          <a href="#" id="open_preferences_center">
+            Update cookies preferences
+          </a>
         </main>
       </div>
     </>
